@@ -73,7 +73,7 @@ const CAM_PRESETS = {
   front: { pos: new THREE.Vector3(0, 0.1, 4.1), target: new THREE.Vector3(0, -0.02, 0.2) },
   left: { pos: new THREE.Vector3(-1.45, -0.06, 1.75), target: new THREE.Vector3(-0.28, -0.14, 0.52) },
   right: { pos: new THREE.Vector3(1.45, -0.06, 1.75), target: new THREE.Vector3(0.28, -0.14, 0.52) },
-  nose: { pos: new THREE.Vector3(0.0, -0.02, 1.48), target: new THREE.Vector3(0, -0.12, 0.78) },
+  nose: { pos: new THREE.Vector3(0.0, -0.32, 1.88), target: new THREE.Vector3(0, -0.2, 0.78) },
   forehead: { pos: new THREE.Vector3(0, 0.62, 1.85), target: new THREE.Vector3(0, 0.44, 0.56) },
   chin: { pos: new THREE.Vector3(0, -0.76, 1.78), target: new THREE.Vector3(0, -0.64, 0.58) },
 };
