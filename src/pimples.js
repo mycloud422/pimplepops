@@ -258,6 +258,45 @@ function generateSpawnPoints(count = 36, seed = 1) {
   return chosen;
 }
 
+// Shared crisp hole interior texture (sharp edge, deep pitch-black cavity, subtle wall shading)
+function createHoleTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 128, 128);
+  const g = ctx.createRadialGradient(64, 68, 8, 64, 64, 56);
+  g.addColorStop(0, '#040101');
+  g.addColorStop(0.68, '#0b0303');
+  g.addColorStop(0.86, '#260b0a');
+  g.addColorStop(0.95, 'rgba(92, 28, 26, 0.72)');
+  g.addColorStop(1, 'rgba(92, 28, 26, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(64, 64, 56, 0, Math.PI * 2);
+  ctx.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const holeTex = createHoleTexture();
+
+function createOpenHoleMesh(scale = 1.0) {
+  const r = 0.0085 * scale;
+  const mat = new THREE.MeshBasicMaterial({
+    map: holeTex,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -6,
+    polygonOffsetUnits: -6,
+  });
+  const hole = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.4, r * 2.4), mat);
+  hole.position.z = 0.003;
+  return hole;
+}
+
 export class BlemishSystem {
   constructor(headPivot, headMesh, skinTex, carvePhysicalHole, scene) {
     this.headPivot = headPivot;
@@ -390,13 +429,11 @@ export class BlemishSystem {
 
   markExtracted(b) {
     if (b.type === 'nosehair') return;
-    // Tight simple dark pore HOLE (no wide volcano crater!)
-    const holeRadius = 0.012 + b.meta.craterScale * 0.005;
-    const holeDepth = 0.012 + b.meta.craterScale * 0.006;
-    if (this.carvePhysicalHole) {
-      this.carvePhysicalHole(b.localPos, b.localNormal, holeRadius, holeDepth);
-    }
-    this.skinTex.paintPoreCrater(b.uv, b.meta.craterScale);
+    // Place a crisp, unmistakable open dark HOLE right where the blemish was (zero volcano dent!)
+    const holeMesh = createOpenHoleMesh(b.meta.craterScale);
+    b.mesh.add(holeMesh);
+    b.holeMesh = holeMesh;
+    this.skinTex.paintRedness(b.uv, b.meta.craterScale * 0.9, 0.52);
     b.redness = Math.min(1, b.redness + 0.62);
   }
 
