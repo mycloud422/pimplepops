@@ -1,0 +1,15 @@
+{
+  "name": "pimplepops",
+  "version": "1.0.0",
+  "description": "Relaxing 3D skincare and pimple popping spa studio game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "vite": "^6.0.0"
+  }
+}

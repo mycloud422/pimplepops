@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PoreSpa 3D — Macro Skincare Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="canvas-wrap"></div>
+    <div id="pain-vignette" aria-hidden="true"></div>
+    <div id="whisper-layer" aria-hidden="true"></div>
+
+    <!-- Hover blemish tooltip -->
+    <div id="blemish-tooltip" class="hidden">
+      <div class="tt-name" id="tt-name">Blackhead</div>
+      <div class="tt-meta" id="tt-meta">Best: Vacuum</div>
+      <div class="tt-bar"><div class="tt-bar-fill" id="tt-bar-fill"></div></div>
+    </div>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="glass-card client-card">
+        <div class="brand-row">
+          <span class="brand-dot"></span>
+          <span class="brand-title">PoreSpa 3D</span>
+        </div>
+        <div class="client-info">
+          <div class="client-name" id="client-name">Maya Lin</div>
+          <div class="client-sub">
+            <span id="blemish-progress">0 / 0 cleared</span>
+            <span class="sep">·</span>
+            <span id="session-timer">00:00</span>
+          </div>
+        </div>
+        <div class="bleed-badge hidden" id="bleed-badge">
+          <span class="drop-dot"></span>
+          <span id="bleed-count">0 bleeding</span>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="glass-card satisfaction-card">
+          <div class="sat-header">
+            <span class="sat-label">Client Satisfaction</span>
+            <span class="sat-value" id="sat-value">100%</span>
+          </div>
+          <div class="sat-stars" id="sat-stars" aria-label="Star rating">★★★★★</div>
+          <div class="sat-track">
+            <div class="sat-fill" id="sat-fill" style="width: 100%"></div>
+          </div>
+          <div class="pain-row">
+            <span class="pain-label">Pain</span>
+            <div class="pain-track">
+              <div class="pain-fill" id="pain-fill" style="width: 0%"></div>
+            </div>
+            <span class="pain-text" id="pain-text">Calm</span>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="text-btn" id="btn-mute" title="Toggle Sound (M)">Audio On</button>
+          <button class="text-btn" id="btn-ambient" title="Toggle Ambience">Ambience On</button>
+          <button class="text-btn" id="btn-new-skin" title="Spawn Fresh Client">New Client</button>
+          <button class="action-pill" id="btn-finish" title="Finish Session">Finish</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Camera angle presets (left rail) -->
+    <aside class="camera-rail glass-card">
+      <div class="rail-label">View</div>
+      <button class="cam-btn active" data-cam="front">Front</button>
+      <button class="cam-btn" data-cam="left">L Cheek</button>
+      <button class="cam-btn" data-cam="right">R Cheek</button>
+      <button class="cam-btn" data-cam="nose">Nose</button>
+      <button class="cam-btn" data-cam="forehead">Forehead</button>
+      <button class="cam-btn" data-cam="chin">Chin</button>
+      <div class="rail-divider"></div>
+      <div class="rail-hint">Right-drag orbit<br />Scroll macro zoom</div>
+    </aside>
+
+    <!-- Bottom Tool Dock (NO emojis — clean clinic instrument names) -->
+    <footer class="hud-bottom">
+      <div class="tool-hint-pill" id="tool-hint-pill">
+        Vacuum — gentle suction for Blackheads &amp; open sebaceous filaments.
+      </div>
+      <div class="glass-card tool-dock" role="toolbar" aria-label="Clinic tools">
+        <button class="tool-btn active" data-tool="vacuum">
+          <span class="tool-key">1</span>
+          <span class="tool-label">Vacuum</span>
+          <span class="tool-sub">Blackheads</span>
+        </button>
+        <button class="tool-btn" data-tool="tweezers">
+          <span class="tool-key">2</span>
+          <span class="tool-label">Tweezers</span>
+          <span class="tool-sub">Ingrowns / Milia</span>
+        </button>
+        <button class="tool-btn" data-tool="extractor">
+          <span class="tool-key">3</span>
+          <span class="tool-label">Loop</span>
+          <span class="tool-sub">Whiteheads</span>
+        </button>
+        <button class="tool-btn" data-tool="lancet">
+          <span class="tool-key">4</span>
+          <span class="tool-label">Lancet</span>
+          <span class="tool-sub">Pustules / Milia</span>
+        </button>
+        <button class="tool-btn" data-tool="scalpel">
+          <span class="tool-key">5</span>
+          <span class="tool-label">Scalpel</span>
+          <span class="tool-sub">Deep Cysts</span>
+        </button>
+        <button class="tool-btn" data-tool="gauze">
+          <span class="tool-key">6</span>
+          <span class="tool-label">Gauze</span>
+          <span class="tool-sub">Wipe Blood</span>
+        </button>
+        <button class="tool-btn" data-tool="antiseptic">
+          <span class="tool-key">7</span>
+          <span class="tool-label">Antiseptic</span>
+          <span class="tool-sub">Disinfect</span>
+        </button>
+        <button class="tool-btn" data-tool="gel">
+          <span class="tool-key">8</span>
+          <span class="tool-label">Aloe Gel</span>
+          <span class="tool-sub">Calm Redness</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- Session Summary Modal -->
+    <div id="summary-modal" class="modal-backdrop hidden">
+      <div class="glass-card summary-card">
+        <div class="summary-kicker">Session Complete</div>
+        <h2 class="summary-title" id="summary-title">Glowing Results</h2>
+        <div class="summary-stars" id="summary-stars">★★★★★</div>
+        <div class="summary-score" id="summary-score">96% Satisfaction</div>
+        <div class="summary-quote" id="summary-quote">
+          “That was honestly so relaxing. My skin feels brand new.”
+        </div>
+        <div class="summary-stats">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-cleared">0</div>
+            <div class="stat-lbl">Cleared</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-clean">0</div>
+            <div class="stat-lbl">Clean Pops</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-bleeds">0</div>
+            <div class="stat-lbl">Bleeds</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-soothed">0</div>
+            <div class="stat-lbl">Treated</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-time">00:00</div>
+            <div class="stat-lbl">Time</div>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button class="secondary-btn" id="btn-keep-working">Keep Inspecting</button>
+          <button class="primary-btn" id="btn-next-client">Next Client</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
