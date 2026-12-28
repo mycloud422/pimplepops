@@ -39,7 +39,7 @@ function createSkinCanvasSystem(preset, seed = 1) {
   roughCanvas.height = size;
   const rctx = roughCanvas.getContext('2d');
 
-  const bloodSize = 1024;
+  const bloodSize = 2048;
   const bloodCanvas = document.createElement('canvas');
   bloodCanvas.width = bloodSize;
   bloodCanvas.height = bloodSize;
@@ -239,6 +239,7 @@ function createSkinCanvasSystem(preset, seed = 1) {
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
   const bloodMap = new THREE.CanvasTexture(bloodCanvas);
   bloodMap.colorSpace = THREE.SRGBColorSpace;
+  bloodMap.anisotropy = 8;
 
   let dirtyColor = false;
   let dirtyBump = false;
@@ -263,28 +264,30 @@ function createSkinCanvasSystem(preset, seed = 1) {
   const paintPoreCrater = (uv, scale = 1.0) => {
     const x = uv.x * size;
     const y = (1 - uv.y) * size;
-    const r = 8.4 * scale;
+    const r = Math.max(2.6, 3.8 * scale);
 
-    paintRedness(uv, scale * 1.55, 0.76);
+    // Subtle lingering localized redness around the extracted pore hole (not a huge clown ring)
+    paintRedness(uv, scale * 0.85, 0.54);
 
-    const holeG = ctx.createRadialGradient(x, y, 0, x, y, r * 1.55);
-    holeG.addColorStop(0, 'rgba(12, 5, 4, 0.99)');
-    holeG.addColorStop(0.52, 'rgba(54, 18, 16, 0.92)');
-    holeG.addColorStop(0.84, 'rgba(138, 38, 38, 0.58)');
-    holeG.addColorStop(1, 'rgba(138, 38, 38, 0)');
+    // Tight, crisp, steep-walled DARK PORE HOLE (looks like a real hole, NOT a moon crater!)
+    const holeG = ctx.createRadialGradient(x, y, r * 0.45, x, y, r * 1.15);
+    holeG.addColorStop(0, 'rgba(8, 3, 3, 1)');
+    holeG.addColorStop(0.72, 'rgba(22, 8, 8, 0.96)');
+    holeG.addColorStop(0.92, 'rgba(92, 28, 28, 0.65)');
+    holeG.addColorStop(1, 'rgba(92, 28, 28, 0)');
     ctx.fillStyle = holeG;
     ctx.beginPath();
-    ctx.arc(x, y, r * 1.55, 0, Math.PI * 2);
+    ctx.arc(x, y, r * 1.15, 0, Math.PI * 2);
     ctx.fill();
 
-    const pitG = bctx.createRadialGradient(x, y, 0, x, y, r * 2.5);
+    // Tight steep pinhole pit on bump map (no puffy raised volcano crater rim)
+    const pitG = bctx.createRadialGradient(x, y, r * 0.3, x, y, r * 1.25);
     pitG.addColorStop(0, 'rgba(0, 0, 0, 1)');
-    pitG.addColorStop(0.45, 'rgba(8, 8, 8, 0.95)');
-    pitG.addColorStop(0.76, 'rgba(225, 225, 225, 0.78)');
+    pitG.addColorStop(0.78, 'rgba(10, 10, 10, 0.95)');
     pitG.addColorStop(1, 'rgba(138, 138, 138, 0)');
     bctx.fillStyle = pitG;
     bctx.beginPath();
-    bctx.arc(x, y, r * 2.5, 0, Math.PI * 2);
+    bctx.arc(x, y, r * 1.25, 0, Math.PI * 2);
     bctx.fill();
 
     dirtyColor = true;
@@ -306,16 +309,17 @@ function createSkinCanvasSystem(preset, seed = 1) {
     dirtyColor = true;
   };
 
-  const paintBlood = (uv, radiusPx = 4.6, alpha = 0.86) => {
+  const paintBlood = (uv, radiusPx = 4.6, alpha = 0.9) => {
     const x = uv.x * bloodSize;
     const y = (1 - uv.y) * bloodSize;
-    const g = blctx.createRadialGradient(x, y, radiusPx * 0.12, x, y, radiusPx);
-    g.addColorStop(0, `rgba(92, 4, 10, ${alpha})`);
-    g.addColorStop(0.62, `rgba(148, 12, 20, ${alpha * 0.88})`);
-    g.addColorStop(1, 'rgba(148, 12, 20, 0)');
+    const r = radiusPx * 1.6; // crisp high-res radius on 2048 blood map
+    const g = blctx.createRadialGradient(x, y, r * 0.55, x, y, r);
+    g.addColorStop(0, `rgba(82, 3, 9, ${alpha})`);
+    g.addColorStop(0.78, `rgba(136, 10, 18, ${alpha * 0.94})`);
+    g.addColorStop(1, 'rgba(136, 10, 18, 0)');
     blctx.fillStyle = g;
     blctx.beginPath();
-    blctx.arc(x, y, radiusPx, 0, Math.PI * 2);
+    blctx.arc(x, y, r, 0, Math.PI * 2);
     blctx.fill();
     dirtyBlood = true;
   };
@@ -325,12 +329,13 @@ function createSkinCanvasSystem(preset, seed = 1) {
     const y = (1 - uv.y) * bloodSize;
     blctx.save();
     blctx.globalCompositeOperation = 'destination-out';
-    const g = blctx.createRadialGradient(x, y, 0, x, y, radiusPx);
-    g.addColorStop(0, 'rgba(0,0,0,0.5)');
+    const r = radiusPx * 1.9;
+    const g = blctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(0,0,0,0.58)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     blctx.fillStyle = g;
     blctx.beginPath();
-    blctx.arc(x, y, radiusPx, 0, Math.PI * 2);
+    blctx.arc(x, y, r, 0, Math.PI * 2);
     blctx.fill();
     blctx.restore();
     dirtyBlood = true;
@@ -574,8 +579,8 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
   shoulders.scale.set(1.22, 0.72, 0.85);
   root.add(shoulders);
 
-  // DEEP PHYSICAL 3D HOLE CARVING across 224x180 vertices!
-  const carvePhysicalHole = (localCenter, localNormal, radius = 0.042, depth = 0.044) => {
+  // Tight, steep physical pinhole indent (NO raised volcano crater rim!)
+  const carvePhysicalHole = (localCenter, localNormal, radius = 0.015, depth = 0.018) => {
     const pos = headGeo.attributes.position;
     const vtx = new THREE.Vector3();
     let changed = false;
@@ -583,15 +588,10 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
     for (let i = 0; i < pos.count; i++) {
       vtx.fromBufferAttribute(pos, i);
       const dist = vtx.distanceTo(localCenter);
-      if (dist < radius * 1.7) {
+      if (dist < radius) {
         const t = dist / radius;
-        if (t < 1.0) {
-          const pit = Math.cos(t * Math.PI * 0.5);
-          vtx.addScaledVector(localNormal, -depth * pit * pit);
-        } else {
-          const rim = Math.sin(((t - 1.0) / 0.7) * Math.PI);
-          vtx.addScaledVector(localNormal, depth * 0.18 * rim);
-        }
+        const drop = 1.0 - t * t;
+        vtx.addScaledVector(localNormal, -depth * drop);
         pos.setXYZ(i, vtx.x, vtx.y, vtx.z);
         changed = true;
       }

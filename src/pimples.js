@@ -89,79 +89,92 @@ export const BLEMISH_TYPES = {
 
 const particleGeo = new THREE.SphereGeometry(0.011, 8, 8);
 
+function jitterGeo(geo, amount = 0.0018) {
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const n = Math.sin(x * 190 + y * 130) * Math.cos(z * 170 - y * 110);
+    pos.setXYZ(i, x + n * amount, y + n * amount * 0.8, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 function createBlemishMesh(type) {
   const g = new THREE.Group();
   const coreGroup = new THREE.Group();
   g.add(coreGroup);
   g.userData.coreGroup = coreGroup;
 
-  // Realistically small macro proportions!
+  // Natural skin-integrated organic blemishes (NOT glossy plastic balls!)
   if (type === 'blackhead') {
     const plug = new THREE.Mesh(
-      new THREE.SphereGeometry(0.0115, 12, 10),
-      new THREE.MeshStandardMaterial({ color: 0x241c17, roughness: 0.75 })
+      jitterGeo(new THREE.SphereGeometry(0.0105, 12, 10), 0.001),
+      new THREE.MeshStandardMaterial({ color: 0x221913, roughness: 0.92, metalness: 0.0 })
     );
-    plug.scale.set(1.0, 1.0, 0.55);
-    plug.position.z = 0.002;
+    plug.scale.set(1.0, 0.92, 0.24); // flush oxidized keratin plug, not a floating pebble!
+    plug.position.z = 0.0008;
     coreGroup.add(plug);
   } else if (type === 'whitehead') {
     const bump = new THREE.Mesh(
-      new THREE.SphereGeometry(0.018, 14, 12),
-      new THREE.MeshPhysicalMaterial({ color: 0xd49a8d, roughness: 0.56, clearcoat: 0.12 })
+      jitterGeo(new THREE.SphereGeometry(0.0185, 14, 12), 0.0015),
+      new THREE.MeshPhysicalMaterial({ color: 0xc98a7c, roughness: 0.68, clearcoat: 0.06 })
     );
-    bump.scale.set(1.15, 1.15, 0.45);
-    bump.position.z = 0.001;
+    bump.scale.set(1.18, 1.08, 0.28);
+    bump.position.z = 0.0005;
     coreGroup.add(bump);
 
     const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.01, 12, 10),
-      new THREE.MeshPhysicalMaterial({ color: 0xf7f2e0, roughness: 0.35, clearcoat: 0.25 })
+      jitterGeo(new THREE.SphereGeometry(0.0082, 12, 10), 0.0008),
+      new THREE.MeshStandardMaterial({ color: 0xeee6cf, roughness: 0.56, transparent: true, opacity: 0.88 })
     );
-    head.scale.set(1, 1, 0.6);
-    head.position.z = 0.0065;
+    head.scale.set(1.0, 0.95, 0.36);
+    head.position.z = 0.0042;
     coreGroup.add(head);
   } else if (type === 'pustule') {
     const swelling = new THREE.Mesh(
-      new THREE.SphereGeometry(0.028, 16, 14),
-      new THREE.MeshPhysicalMaterial({ color: 0xc9625d, roughness: 0.46, clearcoat: 0.2 })
+      jitterGeo(new THREE.SphereGeometry(0.026, 16, 14), 0.0022),
+      new THREE.MeshPhysicalMaterial({ color: 0xb95854, roughness: 0.62, clearcoat: 0.1 })
     );
-    swelling.scale.set(1.15, 1.1, 0.48);
-    swelling.position.z = 0.001;
+    swelling.scale.set(1.2, 1.08, 0.32);
+    swelling.position.z = 0.0006;
     coreGroup.add(swelling);
 
     const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.013, 14, 12),
-      new THREE.MeshPhysicalMaterial({ color: 0xf5e8b8, roughness: 0.28, clearcoat: 0.45 })
+      jitterGeo(new THREE.SphereGeometry(0.011, 14, 12), 0.0011),
+      new THREE.MeshStandardMaterial({ color: 0xebe0b2, roughness: 0.48, transparent: true, opacity: 0.9 })
     );
-    head.scale.set(1.05, 1.0, 0.62);
-    head.position.z = 0.011;
+    head.scale.set(1.08, 0.96, 0.38);
+    head.position.z = 0.0068;
     coreGroup.add(head);
   } else if (type === 'cyst') {
     const swelling = new THREE.Mesh(
-      new THREE.SphereGeometry(0.038, 18, 14),
-      new THREE.MeshPhysicalMaterial({ color: 0xb54b4a, roughness: 0.48, clearcoat: 0.22 })
+      jitterGeo(new THREE.SphereGeometry(0.036, 18, 14), 0.003),
+      new THREE.MeshPhysicalMaterial({ color: 0xa84644, roughness: 0.6, clearcoat: 0.12 })
     );
-    swelling.scale.set(1.18, 1.12, 0.52);
-    swelling.position.z = 0.002;
+    swelling.scale.set(1.22, 1.1, 0.36);
+    swelling.position.z = 0.001;
     coreGroup.add(swelling);
   } else if (type === 'ingrown') {
     const bump = new THREE.Mesh(
-      new THREE.SphereGeometry(0.017, 14, 12),
-      new THREE.MeshPhysicalMaterial({ color: 0xc9746c, roughness: 0.55 })
+      jitterGeo(new THREE.SphereGeometry(0.017, 14, 12), 0.0014),
+      new THREE.MeshStandardMaterial({ color: 0xb86660, roughness: 0.68 })
     );
-    bump.scale.set(1.1, 1.0, 0.42);
-    bump.position.z = 0.001;
+    bump.scale.set(1.12, 0.98, 0.28);
+    bump.position.z = 0.0005;
     coreGroup.add(bump);
 
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.004, -0.002, 0.006),
-      new THREE.Vector3(0.002, 0.009, 0.019),
-      new THREE.Vector3(0.013, 0.002, 0.024),
-      new THREE.Vector3(0.007, -0.008, 0.012),
+      new THREE.Vector3(-0.004, -0.002, 0.004),
+      new THREE.Vector3(0.002, 0.008, 0.016),
+      new THREE.Vector3(0.012, 0.002, 0.02),
+      new THREE.Vector3(0.006, -0.007, 0.01),
     ]);
     const hair = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 12, 0.0022, 6, false),
-      new THREE.MeshStandardMaterial({ color: 0x16110e, roughness: 0.85 })
+      new THREE.TubeGeometry(curve, 12, 0.0019, 6, false),
+      new THREE.MeshStandardMaterial({ color: 0x16110e, roughness: 0.88 })
     );
     coreGroup.add(hair);
   } else if (type === 'nosehair') {
@@ -171,17 +184,17 @@ function createBlemishMesh(type) {
       new THREE.Vector3((Math.random() - 0.5) * 0.02, -0.042, 0.036),
     ]);
     const strand = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 12, 0.0028, 6, false),
-      new THREE.MeshStandardMaterial({ color: 0x120e0b, roughness: 0.85 })
+      new THREE.TubeGeometry(curve, 12, 0.0024, 6, false),
+      new THREE.MeshStandardMaterial({ color: 0x120e0b, roughness: 0.88 })
     );
     coreGroup.add(strand);
   } else if (type === 'milia') {
     const pearl = new THREE.Mesh(
-      new THREE.SphereGeometry(0.012, 14, 12),
-      new THREE.MeshPhysicalMaterial({ color: 0xfdfcf7, roughness: 0.2, clearcoat: 0.68 })
+      jitterGeo(new THREE.SphereGeometry(0.01, 14, 12), 0.0006),
+      new THREE.MeshPhysicalMaterial({ color: 0xf4f0e4, roughness: 0.42, clearcoat: 0.25 })
     );
-    pearl.scale.set(1.0, 1.0, 0.68);
-    pearl.position.z = 0.004;
+    pearl.scale.set(1.0, 0.96, 0.42);
+    pearl.position.z = 0.0025;
     coreGroup.add(pearl);
   }
 
@@ -376,16 +389,15 @@ export class BlemishSystem {
   }
 
   markExtracted(b) {
-    if (b.type === 'nosehair') return; // plucking nose hair leaves no giant cheek crater
-    // 1. Physically carve a DEEP REAL recessed 3D hole into the 224x180 head mesh geometry!
-    const holeRadius = 0.026 + b.meta.craterScale * 0.016;
-    const holeDepth = 0.026 + b.meta.craterScale * 0.020;
+    if (b.type === 'nosehair') return;
+    // Tight simple dark pore HOLE (no wide volcano crater!)
+    const holeRadius = 0.012 + b.meta.craterScale * 0.005;
+    const holeDepth = 0.012 + b.meta.craterScale * 0.006;
     if (this.carvePhysicalHole) {
       this.carvePhysicalHole(b.localPos, b.localNormal, holeRadius, holeDepth);
     }
-    // 2. Paint dark crater shadow + bold lingering inflammatory redness onto albedo & bump!
     this.skinTex.paintPoreCrater(b.uv, b.meta.craterScale);
-    b.redness = Math.min(1, b.redness + 0.72);
+    b.redness = Math.min(1, b.redness + 0.62);
   }
 
   spawnBloodRivulet(blemish, count = 1) {
