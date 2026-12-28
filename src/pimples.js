@@ -61,6 +61,18 @@ export const BLEMISH_TYPES = {
     craterScale: 1.0,
     extractColor: 0x1e1612,
   },
+  nosehair: {
+    id: 'nosehair',
+    name: 'Nose Hair',
+    bestTools: ['tweezers'],
+    requiresLance: false,
+    requiresScalpel: false,
+    hint: 'Pluck with Tweezers (2)',
+    duration: 0.52,
+    popPitch: 1.48,
+    craterScale: 0.6,
+    extractColor: 0x16110e,
+  },
   milia: {
     id: 'milia',
     name: 'Milia',
@@ -152,6 +164,17 @@ function createBlemishMesh(type) {
       new THREE.MeshStandardMaterial({ color: 0x16110e, roughness: 0.85 })
     );
     coreGroup.add(hair);
+  } else if (type === 'nosehair') {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3((Math.random() - 0.5) * 0.012, -0.018, 0.022),
+      new THREE.Vector3((Math.random() - 0.5) * 0.02, -0.042, 0.036),
+    ]);
+    const strand = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 12, 0.0028, 6, false),
+      new THREE.MeshStandardMaterial({ color: 0x120e0b, roughness: 0.85 })
+    );
+    coreGroup.add(strand);
   } else if (type === 'milia') {
     const pearl = new THREE.Mesh(
       new THREE.SphereGeometry(0.012, 14, 12),
@@ -237,7 +260,7 @@ export class BlemishSystem {
     this.gravity = new THREE.Vector3(0, -1, 0);
   }
 
-  populate(count = 36, seed = 1) {
+  populate(count = 36, seed = 1, nostrilCenters = []) {
     this.clearAll();
     this.headPivot.updateMatrixWorld(true);
     const points = generateSpawnPoints(count, seed);
@@ -297,6 +320,46 @@ export class BlemishSystem {
       this.blemishes.push(b);
     });
 
+    // Spawn 10 pickable 3D nose hairs peeking out of both dark nostril holes!
+    if (nostrilCenters && nostrilCenters.length) {
+      nostrilCenters.forEach(({ side, point }, nIdx) => {
+        for (let h = 0; h < 5; h++) {
+          const offset = new THREE.Vector3(
+            (h - 2) * 0.009 + (Math.random() - 0.5) * 0.006,
+            (Math.random() - 0.5) * 0.008,
+            0.016
+          );
+          const localPos = point.clone().add(offset);
+          const localNormal = new THREE.Vector3(side * 0.16, -0.62, 0.78).normalize();
+          const mesh = createBlemishMesh('nosehair');
+          mesh.position.copy(localPos);
+          mesh.quaternion.setFromUnitVectors(this.zAxis, localNormal);
+          this.headPivot.add(mesh);
+
+          const b = {
+            id: 2000 + nIdx * 10 + h,
+            type: 'nosehair',
+            meta: BLEMISH_TYPES.nosehair,
+            mesh,
+            hitMesh: mesh.userData.hitMesh,
+            coreGroup: mesh.userData.coreGroup,
+            localPos,
+            localNormal,
+            uv: new THREE.Vector2(0.25 + side * 0.01, 0.54),
+            progress: 0,
+            lanced: false,
+            cleared: false,
+            bleeding: false,
+            disinfected: false,
+            bloodAmount: 0,
+            redness: 0,
+          };
+          mesh.userData.hitMesh.userData.blemish = b;
+          this.blemishes.push(b);
+        }
+      });
+    }
+
     this.skinTex.flushTextures();
   }
 
@@ -313,15 +376,16 @@ export class BlemishSystem {
   }
 
   markExtracted(b) {
-    // 1. Physically carve a REAL recessed 3D hole into the actual head mesh geometry!
-    const holeRadius = 0.022 + b.meta.craterScale * 0.013;
-    const holeDepth = 0.015 + b.meta.craterScale * 0.012;
+    if (b.type === 'nosehair') return; // plucking nose hair leaves no giant cheek crater
+    // 1. Physically carve a DEEP REAL recessed 3D hole into the 224x180 head mesh geometry!
+    const holeRadius = 0.026 + b.meta.craterScale * 0.016;
+    const holeDepth = 0.026 + b.meta.craterScale * 0.020;
     if (this.carvePhysicalHole) {
       this.carvePhysicalHole(b.localPos, b.localNormal, holeRadius, holeDepth);
     }
     // 2. Paint dark crater shadow + bold lingering inflammatory redness onto albedo & bump!
     this.skinTex.paintPoreCrater(b.uv, b.meta.craterScale);
-    b.redness = Math.min(1, b.redness + 0.68);
+    b.redness = Math.min(1, b.redness + 0.72);
   }
 
   spawnBloodRivulet(blemish, count = 1) {

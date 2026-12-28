@@ -47,21 +47,21 @@ controls.target.set(0, -0.04, 0.22);
 renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ---------- Clinical Macro Lighting ----------
-const hemi = new THREE.HemisphereLight(0xfffcf6, 0xcad3cc, 0.72);
+const hemi = new THREE.HemisphereLight(0xfffcf6, 0xbec8c1, 0.56);
 scene.add(hemi);
 
-const keyLight = new THREE.DirectionalLight(0xfff5ea, 1.32);
-keyLight.position.set(2.2, 2.5, 3.2);
+const keyLight = new THREE.DirectionalLight(0xfff4e6, 1.75);
+keyLight.position.set(2.5, 2.4, 2.9);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.mapSize.set(2048, 2048);
 scene.add(keyLight);
 
-const fillLight = new THREE.DirectionalLight(0xdcebf0, 0.48);
-fillLight.position.set(-2.6, 0.9, 2.2);
+const fillLight = new THREE.DirectionalLight(0xd8e8ee, 0.38);
+fillLight.position.set(-2.8, 0.8, 2.0);
 scene.add(fillLight);
 
-const rimLight = new THREE.DirectionalLight(0xffe6cf, 0.55);
-rimLight.position.set(0, 2.0, -2.5);
+const rimLight = new THREE.DirectionalLight(0xffe2c7, 0.68);
+rimLight.position.set(0, 2.1, -2.5);
 scene.add(rimLight);
 
 // ---------- Tool Rig ----------
@@ -271,7 +271,7 @@ function spawnClient(seed) {
   client = createClientFace(seed);
   scene.add(client.root);
   blemishSys = new BlemishSystem(client.headPivot, client.headMesh, client.skinTex, client.carvePhysicalHole, scene);
-  blemishSys.populate(36, seed);
+  blemishSys.populate(36, seed, client.nostrilCenters);
 
   session = {
     satisfaction: 100,
@@ -602,7 +602,11 @@ function animate() {
         blemishSys.spawnParticles(wp, wn, b.meta.extractColor, b.type === 'cyst' ? 14 : 8, 0.72, activeTool === 'vacuum');
         spaAudio.playPop(b.meta.popPitch);
 
-        if (!b.bleeding) {
+        if (b.type === 'nosehair') {
+          client.triggerWince(0.68, Math.sign(b.localPos.x || 0));
+          session.pain = Math.min(100, session.pain + 14);
+          spawnWhisper('Plucked! Eyes watering...', 'calm', pointerScreen.x, pointerScreen.y);
+        } else if (!b.bleeding) {
           session.cleanPops += 1;
           session.satisfaction = Math.min(100, session.satisfaction + 1.2);
           spawnWhisper('Clean extraction', 'good', pointerScreen.x, pointerScreen.y);

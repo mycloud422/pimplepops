@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
 export const SKIN_PRESETS = [
-  { name: 'Porcelain', base: [232, 198, 174], blush: [212, 122, 114], lip: [182, 102, 104], brow: '#4d372b', poreDark: [148, 108, 88] },
-  { name: 'Warm Ivory', base: [222, 184, 152], blush: [198, 112, 100], lip: [172, 94, 92], brow: '#3d2a20', poreDark: [132, 92, 72] },
-  { name: 'Honey Olive', base: [196, 152, 118], blush: [178, 98, 84], lip: [148, 82, 80], brow: '#2a1d15', poreDark: [112, 74, 52] },
-  { name: 'Golden Tan', base: [174, 126, 92], blush: [160, 86, 74], lip: [130, 70, 68], brow: '#211611', poreDark: [94, 60, 40] },
-  { name: 'Deep Bronze', base: [132, 88, 62], blush: [126, 62, 54], lip: [102, 54, 52], brow: '#18100c', poreDark: [68, 42, 28] },
+  { name: 'Porcelain', base: [232, 196, 172], blush: [212, 118, 110], lip: [182, 98, 102], brow: '#3b281d', poreDark: [142, 100, 80] },
+  { name: 'Warm Ivory', base: [222, 182, 150], blush: [198, 108, 96], lip: [172, 90, 90], brow: '#312016', poreDark: [128, 86, 66] },
+  { name: 'Honey Olive', base: [196, 150, 116], blush: [178, 94, 80], lip: [148, 80, 78], brow: '#241811', poreDark: [108, 70, 50] },
+  { name: 'Golden Tan', base: [172, 124, 90], blush: [158, 84, 72], lip: [128, 68, 66], brow: '#1d130e', poreDark: [90, 56, 38] },
+  { name: 'Deep Bronze', base: [130, 86, 60], blush: [124, 60, 52], lip: [100, 52, 50], brow: '#140e0a', poreDark: [64, 38, 24] },
 ];
 
 const CLIENT_NAMES = [
@@ -39,7 +39,6 @@ function createSkinCanvasSystem(preset, seed = 1) {
   roughCanvas.height = size;
   const rctx = roughCanvas.getContext('2d');
 
-  // Dedicated transparent glossy wet blood overlay canvas
   const bloodSize = 1024;
   const bloodCanvas = document.createElement('canvas');
   bloodCanvas.width = bloodSize;
@@ -61,18 +60,18 @@ function createSkinCanvasSystem(preset, seed = 1) {
   bctx.fillStyle = 'rgb(138,138,138)';
   bctx.fillRect(0, 0, size, size);
 
-  rctx.fillStyle = 'rgb(166,166,166)';
+  rctx.fillStyle = 'rgb(164,164,164)';
   rctx.fillRect(0, 0, size, size);
 
-  // Subtle organic skin mottling (warmth + melanin variation)
-  for (let i = 0; i < 900; i++) {
+  // Subtle multi-scale organic skin mottling
+  for (let i = 0; i < 1100; i++) {
     const x = rand() * size;
     const y = rand() * size;
-    const rad = 18 + rand() * 82;
+    const rad = 14 + rand() * 82;
     const mode = rand();
     const col = mode < 0.5
-      ? `rgba(${clamp(br + 14, 0, 255)},${clamp(bg - 4, 0, 255)},${clamp(bb - 6, 0, 255)},0.04)`
-      : `rgba(${clamp(br - 16, 0, 255)},${clamp(bg - 14, 0, 255)},${clamp(bb - 12, 0, 255)},0.035)`;
+      ? `rgba(${clamp(br + 16, 0, 255)},${clamp(bg - 4, 0, 255)},${clamp(bb - 6, 0, 255)},0.042)`
+      : `rgba(${clamp(br - 18, 0, 255)},${clamp(bg - 15, 0, 255)},${clamp(bb - 13, 0, 255)},0.038)`;
     const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
     g.addColorStop(0, col);
     g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -98,69 +97,80 @@ function createSkinCanvasSystem(preset, seed = 1) {
   };
 
   const [blr, blg, blb] = preset.blush;
-  // Natural cheek & nose warmth
-  paintRadial(ctx, 0.195, 0.535, 96, 76, `rgba(${blr},${blg},${blb},0.19)`);
-  paintRadial(ctx, 0.305, 0.535, 96, 76, `rgba(${blr},${blg},${blb},0.19)`);
-  paintRadial(ctx, 0.25, 0.53, 46, 36, `rgba(${blr},${blg},${blb},0.25)`);
-  paintRadial(ctx, 0.25, 0.675, 48, 36, `rgba(${blr},${blg},${blb},0.11)`);
+  // Natural cheek & nose subsurface warmth
+  paintRadial(ctx, 0.195, 0.535, 96, 76, `rgba(${blr},${blg},${blb},0.22)`);
+  paintRadial(ctx, 0.305, 0.535, 96, 76, `rgba(${blr},${blg},${blb},0.22)`);
+  paintRadial(ctx, 0.25, 0.528, 48, 36, `rgba(${blr},${blg},${blb},0.28)`);
+  paintRadial(ctx, 0.25, 0.675, 48, 36, `rgba(${blr},${blg},${blb},0.12)`);
 
-  // Under-eye & socket subtle contour
-  paintRadial(ctx, 0.205, 0.435, 62, 34, `rgba(${Math.max(0, br - 36)},${Math.max(0, bg - 38)},${Math.max(0, bb - 32)},0.24)`);
-  paintRadial(ctx, 0.295, 0.435, 62, 34, `rgba(${Math.max(0, br - 36)},${Math.max(0, bg - 38)},${Math.max(0, bb - 32)},0.24)`);
+  // Eye socket depth & natural eyelid crease shadows
+  paintRadial(ctx, 0.205, 0.432, 66, 36, `rgba(${Math.max(0, br - 42)},${Math.max(0, bg - 44)},${Math.max(0, bb - 38)},0.28)`);
+  paintRadial(ctx, 0.295, 0.432, 66, 36, `rgba(${Math.max(0, br - 42)},${Math.max(0, bg - 44)},${Math.max(0, bb - 38)},0.28)`);
 
-  // Realistic subtle side-of-nose contour shadows
-  paintRadial(ctx, 0.228, 0.505, 16, 48, `rgba(${Math.max(0, br - 32)},${Math.max(0, bg - 30)},${Math.max(0, bb - 28)},0.22)`);
-  paintRadial(ctx, 0.272, 0.505, 16, 48, `rgba(${Math.max(0, br - 32)},${Math.max(0, bg - 30)},${Math.max(0, bb - 28)},0.22)`);
+  // Eyelid fold crease lines
+  [-1, 1].forEach((side) => {
+    const cx = (0.25 + side * 0.044) * size;
+    ctx.strokeStyle = `rgba(${Math.max(0, br - 68)},${Math.max(0, bg - 64)},${Math.max(0, bb - 58)},0.42)`;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - side * 42, 0.435 * size);
+    ctx.quadraticCurveTo(cx, 0.421 * size, cx + side * 42, 0.436 * size);
+    ctx.stroke();
+  });
 
-  // Subtle T-zone sheen
-  paintRadial(rctx, 0.25, 0.35, 108, 68, 'rgba(98,98,98,0.62)');
-  paintRadial(rctx, 0.25, 0.50, 44, 96, 'rgba(84,84,84,0.72)');
-  paintRadial(rctx, 0.25, 0.675, 50, 40, 'rgba(112,112,112,0.45)');
+  // Stronger nose bridge side contours for 3D sculptural pop
+  paintRadial(ctx, 0.228, 0.505, 18, 52, `rgba(${Math.max(0, br - 44)},${Math.max(0, bg - 42)},${Math.max(0, bb - 38)},0.30)`);
+  paintRadial(ctx, 0.272, 0.505, 18, 52, `rgba(${Math.max(0, br - 44)},${Math.max(0, bg - 42)},${Math.max(0, bb - 38)},0.30)`);
+  // Subtle nose tip highlight
+  paintRadial(ctx, 0.25, 0.522, 16, 14, 'rgba(255,244,238,0.22)');
 
-  // Smooth natural lips (NO barcode vertical stripes!)
+  // T-zone & lip roughness
+  paintRadial(rctx, 0.25, 0.35, 108, 68, 'rgba(92,92,92,0.65)');
+  paintRadial(rctx, 0.25, 0.50, 44, 96, 'rgba(78,78,78,0.75)');
+  paintRadial(rctx, 0.25, 0.675, 50, 40, 'rgba(108,108,108,0.48)');
+
+  // Smooth sculpted lips
   const [lr, lg, lb] = preset.lip;
-  paintRadial(ctx, 0.25, 0.614, 52, 20, `rgba(${lr},${lg},${lb},0.88)`);
-  paintRadial(ctx, 0.25, 0.638, 48, 22, `rgba(${clamp(lr + 10, 0, 255)},${clamp(lg + 4, 0, 255)},${clamp(lb + 4, 0, 255)},0.84)`);
-  // Subtle lower lip soft highlight
-  paintRadial(ctx, 0.25, 0.639, 26, 8, 'rgba(255,235,232,0.28)');
-  // Natural soft parting line
-  ctx.strokeStyle = `rgba(${Math.max(0, lr - 72)},${Math.max(0, lg - 60)},${Math.max(0, lb - 56)},0.78)`;
-  ctx.lineWidth = 4.2;
+  paintRadial(ctx, 0.25, 0.614, 52, 20, `rgba(${lr},${lg},${lb},0.9)`);
+  paintRadial(ctx, 0.25, 0.638, 48, 22, `rgba(${clamp(lr + 10, 0, 255)},${clamp(lg + 4, 0, 255)},${clamp(lb + 4, 0, 255)},0.86)`);
+  paintRadial(ctx, 0.25, 0.639, 26, 8, 'rgba(255,235,232,0.32)');
+  ctx.strokeStyle = `rgba(${Math.max(0, lr - 76)},${Math.max(0, lg - 62)},${Math.max(0, lb - 58)},0.82)`;
+  ctx.lineWidth = 4.4;
   ctx.beginPath();
   ctx.moveTo(faceU - 48, 0.624 * size);
   ctx.quadraticCurveTo(faceU - 18, 0.630 * size, faceU, 0.626 * size);
   ctx.quadraticCurveTo(faceU + 18, 0.630 * size, faceU + 48, 0.624 * size);
   ctx.stroke();
-  paintRadial(rctx, 0.25, 0.628, 52, 22, 'rgba(68,68,68,0.8)');
+  paintRadial(rctx, 0.25, 0.628, 52, 22, 'rgba(62,62,62,0.82)');
 
-  // Realistic freckles
-  for (let i = 0; i < 95; i++) {
+  // Freckles
+  for (let i = 0; i < 110; i++) {
     const fx = (0.185 + rand() * 0.13) * size;
     const fy = (0.48 + rand() * 0.085) * size;
     const fr = 1.0 + rand() * 2.0;
-    ctx.fillStyle = `rgba(${Math.max(0, br - 54)},${Math.max(0, bg - 52)},${Math.max(0, bb - 48)},${0.08 + rand() * 0.14})`;
+    ctx.fillStyle = `rgba(${Math.max(0, br - 54)},${Math.max(0, bg - 52)},${Math.max(0, bb - 48)},${0.09 + rand() * 0.15})`;
     ctx.beginPath();
     ctx.arc(fx, fy, fr, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Fine crisp micro-pores across nose, cheeks, forehead, chin
-  for (let i = 0; i < 20000; i++) {
+  // Crisp realistic micro-pores
+  for (let i = 0; i < 24000; i++) {
     const u = 0.14 + rand() * 0.22;
     const v = 0.28 + rand() * 0.44;
     const px = u * size;
     const py = v * size;
 
-    const dNose = Math.hypot((u - 0.25) / 0.025, (v - 0.515) / 0.048);
+    const dNose = Math.hypot((u - 0.25) / 0.026, (v - 0.515) / 0.048);
     const dCheekL = Math.hypot((u - 0.215) / 0.036, (v - 0.535) / 0.048);
     const dCheekR = Math.hypot((u - 0.285) / 0.036, (v - 0.535) / 0.048);
     const dForehead = Math.hypot((u - 0.25) / 0.055, (v - 0.345) / 0.045);
     const dChin = Math.hypot((u - 0.25) / 0.032, (v - 0.675) / 0.032);
 
     const density = Math.max(
-      dNose < 1 ? 1.15 - dNose * 0.4 : 0,
-      dCheekL < 1 ? 0.9 - dCheekL * 0.45 : 0,
-      dCheekR < 1 ? 0.9 - dCheekR * 0.45 : 0,
+      dNose < 1 ? 1.2 - dNose * 0.4 : 0,
+      dCheekL < 1 ? 0.92 - dCheekL * 0.45 : 0,
+      dCheekR < 1 ? 0.92 - dCheekR * 0.45 : 0,
       dForehead < 1 ? 0.72 - dForehead * 0.35 : 0,
       dChin < 1 ? 0.8 - dChin * 0.4 : 0
     );
@@ -169,49 +179,63 @@ function createSkinCanvasSystem(preset, seed = 1) {
     if (v > 0.415 && v < 0.465 && Math.abs(u - 0.25) > 0.02 && Math.abs(u - 0.25) < 0.068) continue;
     if (v > 0.602 && v < 0.652 && Math.abs(u - 0.25) < 0.034) continue;
 
-    const pr = 0.5 + rand() * (density > 0.6 ? 0.9 : 0.55);
-    const alpha = clamp(0.08 + density * 0.18, 0.06, 0.26);
+    const pr = 0.55 + rand() * (density > 0.6 ? 1.05 : 0.6);
+    const alpha = clamp(0.1 + density * 0.22, 0.08, 0.34);
 
     ctx.fillStyle = `rgba(${pdr},${pdg},${pdb},${alpha})`;
     ctx.beginPath();
     ctx.arc(px, py, pr, 0, Math.PI * 2);
     ctx.fill();
 
-    bctx.fillStyle = `rgba(34,34,34,${alpha * 1.5})`;
+    bctx.fillStyle = `rgba(22,22,22,${alpha * 1.8})`;
     bctx.beginPath();
-    bctx.arc(px, py, pr * 1.05, 0, Math.PI * 2);
+    bctx.arc(px, py, pr * 1.1, 0, Math.PI * 2);
     bctx.fill();
   }
 
-  // Painted realistic hair-stroke eyebrows right onto the skin texture (NO chunky pipe tubes!)
-  const drawNaturalBrow = (side) => {
-    for (let i = 0; i < 160; i++) {
-      const t = i / 160;
-      const arch = Math.sin(Math.pow(t, 0.85) * Math.PI) * 0.014;
-      const u = 0.25 + side * (0.020 + t * 0.044);
-      const v = 0.398 - arch + (rand() - 0.5) * (0.0085 - t * 0.004);
+  // HIGH-CRAFT LAYERED EYEBROWS (380 crisp individually tapered hair strokes per brow!)
+  const drawDetailedBrow = (side) => {
+    // Soft subtle skin tint base directly underneath brow hairs
+    paintRadial(ctx, 0.25 + side * 0.043, 0.391, 44, 9, `rgba(${Math.max(0, br - 52)},${Math.max(0, bg - 52)},${Math.max(0, bb - 48)},0.22)`);
+
+    for (let i = 0; i < 380; i++) {
+      const t = Math.pow(rand(), 0.92); // fuller inner brow, natural tapered tail
+      const thickness = (1 - t * 0.68) * 0.011 + 0.0022;
+      const arch = Math.sin(Math.pow(t, 0.82) * Math.PI) * 0.0135;
+      const u = 0.25 + side * (0.017 + t * 0.049);
+      const v = 0.399 - arch + (rand() - 0.5) * thickness;
       const bx = u * size;
       const by = v * size;
-      const len = 10 + rand() * 14;
-      const ang = side > 0 ? -0.45 + t * 0.72 : Math.PI + 0.45 - t * 0.72;
+
+      const len = 10 + (1 - t * 0.45) * 14 + rand() * 8;
+      // Inner hairs sweep upward-outward; outer tail sweeps smoothly downward-outward
+      const baseAngle = t < 0.28 ? -1.05 + t * 1.4 : -0.35 + (t - 0.28) * 0.78;
+      const ang = side > 0 ? baseAngle : Math.PI - baseAngle;
+
       ctx.strokeStyle = preset.brow;
-      ctx.globalAlpha = 0.28 + rand() * 0.46;
-      ctx.lineWidth = 1.6 + rand() * 1.3;
+      ctx.globalAlpha = (0.34 + rand() * 0.52) * (1 - t * 0.25);
+      ctx.lineWidth = 1.2 + rand() * 1.5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(bx, by);
-      ctx.lineTo(bx + Math.cos(ang) * len, by + Math.sin(ang) * len * 0.36);
+      ctx.quadraticCurveTo(
+        bx + Math.cos(ang) * len * 0.55,
+        by + Math.sin(ang) * len * 0.42 - 2.2,
+        bx + Math.cos(ang) * len,
+        by + Math.sin(ang) * len * 0.52
+      );
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
   };
-  drawNaturalBrow(-1);
-  drawNaturalBrow(1);
+  drawDetailedBrow(-1);
+  drawDetailedBrow(1);
 
   const colorMap = new THREE.CanvasTexture(colorCanvas);
   colorMap.colorSpace = THREE.SRGBColorSpace;
   colorMap.anisotropy = 8;
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-  bumpMap.anisotropy = 4;
+  bumpMap.anisotropy = 8;
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
   const bloodMap = new THREE.CanvasTexture(bloodCanvas);
   bloodMap.colorSpace = THREE.SRGBColorSpace;
@@ -220,15 +244,14 @@ function createSkinCanvasSystem(preset, seed = 1) {
   let dirtyBump = false;
   let dirtyBlood = false;
 
-  // STRONG realistic inflammatory erythema (redness) around pimples & extracted holes!
-  const paintRedness = (uv, scale = 1.0, alpha = 0.58) => {
+  const paintRedness = (uv, scale = 1.0, alpha = 0.6) => {
     const x = uv.x * size;
     const y = (1 - uv.y) * size;
-    const r = 34 * scale;
-    const g = ctx.createRadialGradient(x, y, r * 0.06, x, y, r);
-    g.addColorStop(0, `rgba(176, 28, 36, ${alpha})`);
-    g.addColorStop(0.38, `rgba(198, 52, 58, ${alpha * 0.72})`);
-    g.addColorStop(0.72, `rgba(212, 82, 82, ${alpha * 0.3})`);
+    const r = 36 * scale;
+    const g = ctx.createRadialGradient(x, y, r * 0.05, x, y, r);
+    g.addColorStop(0, `rgba(176, 24, 34, ${alpha})`);
+    g.addColorStop(0.38, `rgba(198, 48, 56, ${alpha * 0.72})`);
+    g.addColorStop(0.74, `rgba(212, 82, 82, ${alpha * 0.28})`);
     g.addColorStop(1, 'rgba(212, 82, 82, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -240,31 +263,28 @@ function createSkinCanvasSystem(preset, seed = 1) {
   const paintPoreCrater = (uv, scale = 1.0) => {
     const x = uv.x * size;
     const y = (1 - uv.y) * size;
-    const r = 7.2 * scale;
+    const r = 8.4 * scale;
 
-    // Bold lingering irritated redness around extracted hole
-    paintRedness(uv, scale * 1.45, 0.72);
+    paintRedness(uv, scale * 1.55, 0.76);
 
-    // Deep dark recessed hole shading inside the physical 3D crater
-    const holeG = ctx.createRadialGradient(x, y, 0, x, y, r * 1.45);
-    holeG.addColorStop(0, 'rgba(18, 9, 8, 0.98)');
-    holeG.addColorStop(0.5, 'rgba(58, 22, 20, 0.88)');
-    holeG.addColorStop(0.82, 'rgba(138, 42, 42, 0.55)');
-    holeG.addColorStop(1, 'rgba(138, 42, 42, 0)');
+    const holeG = ctx.createRadialGradient(x, y, 0, x, y, r * 1.55);
+    holeG.addColorStop(0, 'rgba(12, 5, 4, 0.99)');
+    holeG.addColorStop(0.52, 'rgba(54, 18, 16, 0.92)');
+    holeG.addColorStop(0.84, 'rgba(138, 38, 38, 0.58)');
+    holeG.addColorStop(1, 'rgba(138, 38, 38, 0)');
     ctx.fillStyle = holeG;
     ctx.beginPath();
-    ctx.arc(x, y, r * 1.45, 0, Math.PI * 2);
+    ctx.arc(x, y, r * 1.55, 0, Math.PI * 2);
     ctx.fill();
 
-    // Deep pit in bump map + swollen rim
-    const pitG = bctx.createRadialGradient(x, y, 0, x, y, r * 2.4);
+    const pitG = bctx.createRadialGradient(x, y, 0, x, y, r * 2.5);
     pitG.addColorStop(0, 'rgba(0, 0, 0, 1)');
-    pitG.addColorStop(0.45, 'rgba(14, 14, 14, 0.92)');
-    pitG.addColorStop(0.76, 'rgba(215, 215, 215, 0.7)');
+    pitG.addColorStop(0.45, 'rgba(8, 8, 8, 0.95)');
+    pitG.addColorStop(0.76, 'rgba(225, 225, 225, 0.78)');
     pitG.addColorStop(1, 'rgba(138, 138, 138, 0)');
     bctx.fillStyle = pitG;
     bctx.beginPath();
-    bctx.arc(x, y, r * 2.4, 0, Math.PI * 2);
+    bctx.arc(x, y, r * 2.5, 0, Math.PI * 2);
     bctx.fill();
 
     dirtyColor = true;
@@ -276,8 +296,8 @@ function createSkinCanvasSystem(preset, seed = 1) {
     const y = (1 - uv.y) * size;
     const r = 28 * scale;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(${br},${bg},${bb},0.09)`);
-    g.addColorStop(0.65, `rgba(${br},${bg},${bb},0.04)`);
+    g.addColorStop(0, `rgba(${br},${bg},${bb},0.095)`);
+    g.addColorStop(0.65, `rgba(${br},${bg},${bb},0.042)`);
     g.addColorStop(1, `rgba(${br},${bg},${bb},0)`);
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -286,13 +306,13 @@ function createSkinCanvasSystem(preset, seed = 1) {
     dirtyColor = true;
   };
 
-  const paintBlood = (uv, radiusPx = 4.6, alpha = 0.84) => {
+  const paintBlood = (uv, radiusPx = 4.6, alpha = 0.86) => {
     const x = uv.x * bloodSize;
     const y = (1 - uv.y) * bloodSize;
     const g = blctx.createRadialGradient(x, y, radiusPx * 0.12, x, y, radiusPx);
     g.addColorStop(0, `rgba(92, 4, 10, ${alpha})`);
-    g.addColorStop(0.62, `rgba(146, 12, 20, ${alpha * 0.88})`);
-    g.addColorStop(1, 'rgba(146, 12, 20, 0)');
+    g.addColorStop(0.62, `rgba(148, 12, 20, ${alpha * 0.88})`);
+    g.addColorStop(1, 'rgba(148, 12, 20, 0)');
     blctx.fillStyle = g;
     blctx.beginPath();
     blctx.arc(x, y, radiusPx, 0, Math.PI * 2);
@@ -306,7 +326,7 @@ function createSkinCanvasSystem(preset, seed = 1) {
     blctx.save();
     blctx.globalCompositeOperation = 'destination-out';
     const g = blctx.createRadialGradient(x, y, 0, x, y, radiusPx);
-    g.addColorStop(0, 'rgba(0,0,0,0.48)');
+    g.addColorStop(0, 'rgba(0,0,0,0.5)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     blctx.fillStyle = g;
     blctx.beginPath();
@@ -344,74 +364,58 @@ function createSkinCanvasSystem(preset, seed = 1) {
   };
 }
 
-// High-resolution oval human head (NO rhombus diamond pinching!)
+// High-density 224x180 oval human head mesh (40,000+ verts for razor-sharp carved 3D pore craters!)
 function sculptHeadGeometry() {
-  const geo = new THREE.SphereGeometry(1, 160, 128);
+  const geo = new THREE.SphereGeometry(1, 224, 180);
   const pos = geo.attributes.position;
   const v = new THREE.Vector3();
 
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i);
-    // Natural broad rounded cranium & smooth human oval silhouette
     let x = v.x * 0.84;
     let y = v.y * 1.12;
     let z = v.z * 0.94;
 
-    // Gentle cranial fullness across temples & upper forehead (prevents pinched diamond top!)
     if (y > 0.15) {
       const topT = clamp((y - 0.15) / 0.97, 0, 1);
       x *= 1.0 + Math.sin(topT * Math.PI * 0.72) * 0.06;
     }
-
-    // Smooth natural oval jaw taper (soft rounding, no sharp rhombus!)
     if (y < -0.15) {
       const jt = clamp((-y - 0.15) / 0.97, 0, 1);
       x *= 1.0 - Math.pow(jt, 1.85) * 0.28;
     }
-
     if (z < 0) z *= 0.94;
 
     if (z > 0.05) {
       const fx = x;
       const fy = y;
-      // Brow ridge
-      z += 0.04 * gaussian(fx, fy - 0.28, 0.34, 0.075);
-      // Forehead fullness
+      z += 0.042 * gaussian(fx, fy - 0.28, 0.34, 0.075);
       z += 0.055 * gaussian(fx, fy - 0.54, 0.48, 0.28);
-      // Gentle eye socket recess
-      z -= 0.08 * gaussian(fx - 0.275, fy - 0.125, 0.13, 0.08);
-      z -= 0.08 * gaussian(fx + 0.275, fy - 0.125, 0.13, 0.08);
-      // Closed eyelid mounds
-      z += 0.042 * gaussian(fx - 0.275, fy - 0.12, 0.088, 0.048);
-      z += 0.042 * gaussian(fx + 0.275, fy - 0.12, 0.088, 0.048);
-      // Natural cheekbones (subtle — NOT pushing head into rhombus!)
-      z += 0.058 * gaussian(fx - 0.33, fy + 0.06, 0.17, 0.14);
-      z += 0.058 * gaussian(fx + 0.33, fy + 0.06, 0.17, 0.14);
-      // Soft lower cheeks
-      z += 0.04 * gaussian(fx - 0.28, fy + 0.30, 0.19, 0.18);
-      z += 0.04 * gaussian(fx + 0.28, fy + 0.30, 0.19, 0.18);
+      z -= 0.088 * gaussian(fx - 0.275, fy - 0.125, 0.13, 0.08);
+      z -= 0.088 * gaussian(fx + 0.275, fy - 0.125, 0.13, 0.08);
+      z += 0.046 * gaussian(fx - 0.275, fy - 0.12, 0.088, 0.048);
+      z += 0.046 * gaussian(fx + 0.275, fy - 0.12, 0.088, 0.048);
+      z += 0.062 * gaussian(fx - 0.33, fy + 0.06, 0.17, 0.14);
+      z += 0.062 * gaussian(fx + 0.33, fy + 0.06, 0.17, 0.14);
+      z += 0.042 * gaussian(fx - 0.28, fy + 0.30, 0.19, 0.18);
+      z += 0.042 * gaussian(fx + 0.28, fy + 0.30, 0.19, 0.18);
 
-      // Sculpted nose bridge & rounded tip
-      z += 0.115 * gaussian(fx, fy - 0.02, 0.062, 0.185);
-      z += 0.168 * gaussian(fx, fy + 0.175, 0.072, 0.066);
-      // Nose alae / wings
-      z += 0.072 * gaussian(fx - 0.088, fy + 0.205, 0.048, 0.042);
-      z += 0.072 * gaussian(fx + 0.088, fy + 0.205, 0.048, 0.042);
-      // Slight under-tip flat bevel
-      y += 0.024 * gaussian(fx, fy + 0.235, 0.09, 0.026);
-      // Real recessed nostril cavities indented physically!
-      z -= 0.068 * gaussian(fx - 0.06, fy + 0.228, 0.026, 0.019);
-      z -= 0.068 * gaussian(fx + 0.06, fy + 0.228, 0.026, 0.019);
+      // Prominent sculpted nose bridge, rounded tip, and nostril wings
+      z += 0.128 * gaussian(fx, fy - 0.02, 0.06, 0.185);
+      z += 0.188 * gaussian(fx, fy + 0.175, 0.072, 0.066);
+      z += 0.082 * gaussian(fx - 0.092, fy + 0.205, 0.048, 0.042);
+      z += 0.082 * gaussian(fx + 0.092, fy + 0.205, 0.048, 0.042);
+      y += 0.028 * gaussian(fx, fy + 0.238, 0.09, 0.026);
+      // Deep physical nostril tunnels carved straight into the nose base!
+      z -= 0.105 * gaussian(fx - 0.058, fy + 0.228, 0.027, 0.021);
+      z -= 0.105 * gaussian(fx + 0.058, fy + 0.228, 0.027, 0.021);
 
-      // Philtrum
-      z -= 0.028 * gaussian(fx, fy + 0.325, 0.032, 0.048);
-      // Upper & lower lips
-      z += 0.062 * gaussian(fx, fy + 0.425, 0.135, 0.04);
-      z -= 0.018 * gaussian(fx, fy + 0.46, 0.125, 0.018);
-      z += 0.068 * gaussian(fx, fy + 0.50, 0.12, 0.042);
-      z -= 0.032 * gaussian(fx, fy + 0.575, 0.115, 0.035);
-      // Chin
-      z += 0.078 * gaussian(fx, fy + 0.70, 0.135, 0.095);
+      z -= 0.03 * gaussian(fx, fy + 0.325, 0.032, 0.048);
+      z += 0.066 * gaussian(fx, fy + 0.425, 0.135, 0.04);
+      z -= 0.02 * gaussian(fx, fy + 0.46, 0.125, 0.018);
+      z += 0.072 * gaussian(fx, fy + 0.50, 0.12, 0.042);
+      z -= 0.036 * gaussian(fx, fy + 0.575, 0.115, 0.035);
+      z += 0.082 * gaussian(fx, fy + 0.70, 0.135, 0.095);
     }
 
     pos.setXYZ(i, x, y, z);
@@ -451,14 +455,14 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
   const skinMat = new THREE.MeshPhysicalMaterial({
     map: skinTex.colorMap,
     bumpMap: skinTex.bumpMap,
-    bumpScale: 0.014,
+    bumpScale: 0.019,
     roughnessMap: skinTex.roughnessMap,
-    roughness: 0.72,
+    roughness: 0.7,
     metalness: 0.0,
-    clearcoat: 0.08,
-    clearcoatRoughness: 0.56,
-    sheen: 0.22,
-    sheenRoughness: 0.75,
+    clearcoat: 0.09,
+    clearcoatRoughness: 0.54,
+    sheen: 0.24,
+    sheenRoughness: 0.72,
     sheenColor: new THREE.Color(0xffd0be),
   });
 
@@ -469,15 +473,15 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
   headMesh.name = 'face_skin';
   headPivot.add(headMesh);
 
-  // Glossy wet blood layer sharing the EXACT headGeo (so it conforms inside carved 3D pore holes too!)
+  // Glossy wet blood layer sharing the EXACT 224x180 headGeo
   const bloodOverlayMat = new THREE.MeshPhysicalMaterial({
     map: skinTex.bloodMap,
     transparent: true,
     depthWrite: false,
-    roughness: 0.08,
-    metalness: 0.04,
+    roughness: 0.07,
+    metalness: 0.05,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.04,
+    clearcoatRoughness: 0.03,
     polygonOffset: true,
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -4,
@@ -486,17 +490,25 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
   bloodOverlay.scale.setScalar(1.0014);
   headPivot.add(bloodOverlay);
 
-  // Dark recessed physical nostril holes under the nose wings!
-  const nostrilMat = new THREE.MeshStandardMaterial({ color: 0x22100d, roughness: 0.95 });
-  const nostrilGeo = new THREE.SphereGeometry(0.032, 16, 12);
-  nostrilGeo.scale(1.15, 0.58, 0.85);
-  const leftNostril = new THREE.Mesh(nostrilGeo, nostrilMat);
-  leftNostril.position.set(-0.06, -0.226, 0.985);
-  leftNostril.rotation.set(0.55, 0.28, -0.35);
-  const rightNostril = new THREE.Mesh(nostrilGeo, nostrilMat);
-  rightNostril.position.set(0.06, -0.226, 0.985);
-  rightNostril.rotation.set(0.55, -0.28, 0.35);
-  headPivot.add(leftNostril, rightNostril);
+  // UNMISTAKABLE deep dark physical nostril openings raycast straight onto the nose base!
+  headPivot.updateMatrixWorld(true);
+  const rc = new THREE.Raycaster();
+  const nostrilCenters = [];
+  const nostrilMat = new THREE.MeshBasicMaterial({ color: 0x0b0403 });
+  [-1, 1].forEach((side) => {
+    const nx = side * 0.058;
+    const ny = -0.228;
+    rc.set(new THREE.Vector3(nx, ny, 2.2), new THREE.Vector3(0, 0, -1));
+    const hits = rc.intersectObject(headMesh, false);
+    const hitPt = hits.length ? hits[0].point.clone() : new THREE.Vector3(nx, ny, 1.04);
+    nostrilCenters.push({ side, point: hitPt });
+
+    const nostrilHole = new THREE.Mesh(new THREE.SphereGeometry(0.036, 18, 14), nostrilMat);
+    nostrilHole.scale.set(1.08, 0.72, 0.6);
+    nostrilHole.position.copy(hitPt).add(new THREE.Vector3(0, 0, 0.004));
+    nostrilHole.rotation.set(0.32, side * -0.26, side * 0.34);
+    headPivot.add(nostrilHole);
+  });
 
   // Ears
   const earGeo = new THREE.SphereGeometry(0.16, 22, 18);
@@ -509,8 +521,8 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
   rightEar.rotation.set(0.08, 0.22, -0.1);
   headPivot.add(leftEar, rightEar);
 
-  // Delicate closed eyelashes (raycast-anchored cleanly to eyelids)
-  const browMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(preset.brow), roughness: 0.92 });
+  // Delicate closed eyelashes
+  const browMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(preset.brow), roughness: 0.9 });
   const makeLashPts = (side) => {
     const pts = [];
     for (let i = 0; i <= 10; i++) {
@@ -519,11 +531,11 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
     }
     return pts;
   };
-  const leftLash = buildSurfaceCurve(headMesh, makeLashPts(-1), 0.006, 0.007, browMat);
-  const rightLash = buildSurfaceCurve(headMesh, makeLashPts(1), 0.006, 0.007, browMat);
+  const leftLash = buildSurfaceCurve(headMesh, makeLashPts(-1), 0.006, 0.0072, browMat);
+  const rightLash = buildSurfaceCurve(headMesh, makeLashPts(1), 0.006, 0.0072, browMat);
   headPivot.add(leftLash, rightLash);
 
-  // Subtle grimace mouth overlay (shows when in pain!)
+  // Grimace mouth overlay
   const winceMouthMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(preset.brow).multiplyScalar(0.8),
     transparent: true,
@@ -538,13 +550,13 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
   const winceMouth = buildSurfaceCurve(headMesh, winceMouthPts, 0.007, 0.006, winceMouthMat);
   headPivot.add(winceMouth);
 
-  // Natural fitted hairline cap (NO sticking-out ram-horn headband!)
+  // Clean tucked hair cap (zero protruding temple slivers!)
   const hairCap = new THREE.Mesh(
-    new THREE.SphereGeometry(0.915, 48, 36, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    new THREE.SphereGeometry(0.9, 48, 36, 0, Math.PI * 2, 0, Math.PI * 0.48),
     browMat
   );
-  hairCap.position.set(0, 0.28, -0.07);
-  hairCap.scale.set(0.94, 1.03, 1.02);
+  hairCap.position.set(0, 0.3, -0.14);
+  hairCap.scale.set(0.92, 1.02, 0.98);
   hairCap.rotation.x = -0.62;
   headPivot.add(hairCap);
 
@@ -562,8 +574,8 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
   shoulders.scale.set(1.22, 0.72, 0.85);
   root.add(shoulders);
 
-  // REAL PHYSICAL 3D HOLE CARVING: deforms actual vertices of headGeo inward!
-  const carvePhysicalHole = (localCenter, localNormal, radius = 0.036, depth = 0.026) => {
+  // DEEP PHYSICAL 3D HOLE CARVING across 224x180 vertices!
+  const carvePhysicalHole = (localCenter, localNormal, radius = 0.042, depth = 0.044) => {
     const pos = headGeo.attributes.position;
     const vtx = new THREE.Vector3();
     let changed = false;
@@ -571,16 +583,14 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
     for (let i = 0; i < pos.count; i++) {
       vtx.fromBufferAttribute(pos, i);
       const dist = vtx.distanceTo(localCenter);
-      if (dist < radius * 1.65) {
+      if (dist < radius * 1.7) {
         const t = dist / radius;
         if (t < 1.0) {
-          // Smooth deep concave pore crater pit
           const pit = Math.cos(t * Math.PI * 0.5);
           vtx.addScaledVector(localNormal, -depth * pit * pit);
         } else {
-          // Subtle swollen crater rim
-          const rim = Math.sin(((t - 1.0) / 0.65) * Math.PI);
-          vtx.addScaledVector(localNormal, depth * 0.14 * rim);
+          const rim = Math.sin(((t - 1.0) / 0.7) * Math.PI);
+          vtx.addScaledVector(localNormal, depth * 0.18 * rim);
         }
         pos.setXYZ(i, vtx.x, vtx.y, vtx.z);
         changed = true;
@@ -593,7 +603,6 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
     }
   };
 
-  // Spring-driven expressive pain recoil
   let winceAmount = 0;
   let winceVel = 0;
   let winceTarget = 0;
@@ -601,27 +610,27 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
   let flushTick = 0;
 
   const update = (time, dt) => {
-    const stiffness = 125;
-    const damping = 13.5;
+    const stiffness = 130;
+    const damping = 13;
     winceVel += ((winceTarget - winceAmount) * stiffness - winceVel * damping) * dt;
-    winceAmount = clamp(winceAmount + winceVel * dt, 0, 1.25);
-    winceTarget = Math.max(0, winceTarget - dt * 1.35);
+    winceAmount = clamp(winceAmount + winceVel * dt, 0, 1.3);
+    winceTarget = Math.max(0, winceTarget - dt * 1.3);
 
     const breath = Math.sin(time * 1.38) * 0.009;
-    headPivot.position.y = breath - winceAmount * 0.028;
-    headPivot.position.z = -winceAmount * 0.14;
-    headPivot.position.x = -winceSide * winceAmount * 0.07;
+    headPivot.position.y = breath - winceAmount * 0.03;
+    headPivot.position.z = -winceAmount * 0.15;
+    headPivot.position.x = -winceSide * winceAmount * 0.075;
 
-    headPivot.rotation.x = Math.sin(time * 1.05) * 0.009 - winceAmount * 0.18;
-    headPivot.rotation.y = -winceSide * winceAmount * 0.25;
-    headPivot.rotation.z = Math.sin(time * 0.7) * 0.006 + winceSide * winceAmount * 0.08;
+    headPivot.rotation.x = Math.sin(time * 1.05) * 0.009 - winceAmount * 0.19;
+    headPivot.rotation.y = -winceSide * winceAmount * 0.26;
+    headPivot.rotation.z = Math.sin(time * 0.7) * 0.006 + winceSide * winceAmount * 0.085;
 
-    leftLash.position.y = -winceAmount * 0.02;
-    rightLash.position.y = -winceAmount * 0.02;
-    leftLash.scale.y = 1 + winceAmount * 0.52;
-    rightLash.scale.y = 1 + winceAmount * 0.52;
+    leftLash.position.y = -winceAmount * 0.022;
+    rightLash.position.y = -winceAmount * 0.022;
+    leftLash.scale.y = 1 + winceAmount * 0.58;
+    rightLash.scale.y = 1 + winceAmount * 0.58;
 
-    winceMouthMat.opacity = clamp(winceAmount * 0.75, 0, 0.75);
+    winceMouthMat.opacity = clamp(winceAmount * 0.78, 0, 0.78);
     winceMouth.rotation.z = winceSide * winceAmount * 0.09;
 
     flushTick += dt;
@@ -633,7 +642,7 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
 
   const triggerWince = (strength = 0.95, side = 0) => {
     winceTarget = Math.min(1.0, Math.max(winceTarget, strength));
-    winceVel += strength * 4.2;
+    winceVel += strength * 4.4;
     if (Math.abs(side) > 0.05) winceSide = Math.sign(side);
   };
 
@@ -648,6 +657,7 @@ export function createClientFace(seed = Math.floor(Math.random() * 10000)) {
     root,
     headPivot,
     headMesh,
+    nostrilCenters,
     name,
     preset,
     skinTex,
