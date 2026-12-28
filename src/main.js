@@ -270,7 +270,7 @@ function spawnClient(seed) {
 
   client = createClientFace(seed);
   scene.add(client.root);
-  blemishSys = new BlemishSystem(client.headPivot, client.headMesh, client.skinTex, scene);
+  blemishSys = new BlemishSystem(client.headPivot, client.headMesh, client.skinTex, client.carvePhysicalHole, scene);
   blemishSys.populate(36, seed);
 
   session = {

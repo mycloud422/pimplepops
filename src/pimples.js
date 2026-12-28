@@ -223,10 +223,11 @@ function generateSpawnPoints(count = 36, seed = 1) {
 }
 
 export class BlemishSystem {
-  constructor(headPivot, headMesh, skinTex, scene) {
+  constructor(headPivot, headMesh, skinTex, carvePhysicalHole, scene) {
     this.headPivot = headPivot;
     this.headMesh = headMesh;
     this.skinTex = skinTex;
+    this.carvePhysicalHole = carvePhysicalHole;
     this.scene = scene;
     this.blemishes = [];
     this.rivulets = [];
@@ -256,11 +257,17 @@ export class BlemishSystem {
       const localNormal = hit.face.normal.clone().normalize();
       const uv = hit.uv ? hit.uv.clone() : new THREE.Vector2(0.25, 0.5);
 
-      // Paint subtle natural inflammation onto the actual skin texture for pustules/cysts
-      if (pt.type === 'pustule' || pt.type === 'cyst') {
-        this.skinTex.paintRedness(uv, pt.type === 'cyst' ? 1.45 : 0.95, pt.type === 'cyst' ? 0.36 : 0.24);
+      // Bold realistic inflammatory redness painted right into skin texture!
+      if (pt.type === 'cyst') {
+        this.skinTex.paintRedness(uv, 2.2, 0.72);
+      } else if (pt.type === 'pustule') {
+        this.skinTex.paintRedness(uv, 1.55, 0.56);
       } else if (pt.type === 'ingrown') {
-        this.skinTex.paintRedness(uv, 0.65, 0.18);
+        this.skinTex.paintRedness(uv, 1.15, 0.44);
+      } else if (pt.type === 'whitehead') {
+        this.skinTex.paintRedness(uv, 0.95, 0.34);
+      } else if (pt.type === 'blackhead') {
+        this.skinTex.paintRedness(uv, 0.5, 0.14);
       }
 
       const mesh = createBlemishMesh(pt.type);
@@ -306,9 +313,15 @@ export class BlemishSystem {
   }
 
   markExtracted(b) {
-    // Punch a REAL recessed dark pore crater & lingering redness right onto the skin textures!
+    // 1. Physically carve a REAL recessed 3D hole into the actual head mesh geometry!
+    const holeRadius = 0.022 + b.meta.craterScale * 0.013;
+    const holeDepth = 0.015 + b.meta.craterScale * 0.012;
+    if (this.carvePhysicalHole) {
+      this.carvePhysicalHole(b.localPos, b.localNormal, holeRadius, holeDepth);
+    }
+    // 2. Paint dark crater shadow + bold lingering inflammatory redness onto albedo & bump!
     this.skinTex.paintPoreCrater(b.uv, b.meta.craterScale);
-    b.redness = Math.min(1, b.redness + 0.55);
+    b.redness = Math.min(1, b.redness + 0.68);
   }
 
   spawnBloodRivulet(blemish, count = 1) {
